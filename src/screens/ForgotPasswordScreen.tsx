@@ -29,7 +29,7 @@ export function ForgotPasswordScreen() {
     setSubmitting(true);
     try {
       const response = await authService.forgotPassword({
-        emailOrUsername: value.trim(),
+        email: value.trim(),
       });
       setMessage(response.message || "找回密码请求已提交，请查看邮箱或联系管理员。");
     } catch (error) {
@@ -42,12 +42,13 @@ export function ForgotPasswordScreen() {
   return (
     <Screen title="找回密码" subtitle="对应 Web 端 `/auth/forgot-password` 语义。">
       <Card>
-        <Text style={styles.label}>用户名或邮箱</Text>
+        <Text style={styles.label}>邮箱</Text>
         <TextInput
           value={value}
           onChangeText={setValue}
           autoCapitalize="none"
-          placeholder="请输入用户名或邮箱"
+          keyboardType="email-address"
+          placeholder="请输入注册邮箱"
           placeholderTextColor={colors.textMuted}
           style={styles.input}
         />

@@ -1,45 +1,50 @@
 # 智慧图书馆 Android 客户端
 
-`front-android/` 是智慧图书馆系统的 Android 读者端，基于 Expo、React Native 和 TypeScript 开发，复用 Web 端与后端现有的接口契约。
+`front-android/` 是智慧图书馆系统的 Android 读者端，基于 Expo、React Native 和 TypeScript 开发，复用后端现有接口契约。
 
-## 项目定位
+## 模块职责
 
-这个项目不是页面演示，而是面向读者侧的移动端应用。当前重点是把核心读者链路在 Android 上跑通，不包含后台管理端。
+- 提供读者移动端页面：登录、首页、馆藏、图书详情、书架、借阅、预约、罚款、通知、反馈、推荐
+- 负责 Android 端登录态持久化、页面导航、接口调用和移动端交互
+- 只面向读者侧，不包含后台管理能力
 
-## 当前已实现功能
+## 基础结构
 
-- 登录与本地会话持久化
-- 首页聚合数据
-- 图书列表与搜索
-- 图书详情
-- 我的资料与总览
-- 我的书架
-- 借阅追踪
-- 我的预约
-- 我的罚款
-- 我的通知
-- 帮助与反馈
-- 服务预约
-- 座位预约
-- 推荐动态
+- `App.tsx`：应用入口
+- `src/navigation/`：底部 Tab 与栈导航
+- `src/screens/`：业务页面
+- `src/services/`：HTTP 请求和 API 封装
+- `src/store/`：认证上下文与登录态
+- `src/components/`：移动端通用 UI 组件
+- `src/types/`：接口和业务类型
+- `src/utils/`：存储、格式化、事件工具
+- `android/`：原生 Android 工程
+- `.env`：后端接口地址
 
 ## 技术栈
 
-- Expo
-- React Native
+- Expo SDK 53
+- React Native 0.79
+- React 19
 - TypeScript
 - React Navigation
 - AsyncStorage
 
-## 运行前准备
+## 运行环境
 
-请先确保以下依赖已经可用：
+- Node.js 20 LTS
+- JDK 17
+- Android Studio 或 Android SDK
+- 可用的 Android 模拟器或真机
+- 已启动的后端服务
 
-- Node.js 18+
-- Android Studio 或可用的 Android 模拟器
-- 已启动的后端服务，默认地址为 `http://10.0.2.2:8089/api`
+默认 Android 模拟器后端地址：
 
-## 快速开始
+```text
+http://10.0.2.2:8089/api
+```
+
+## 快速启动
 
 ### 1. 安装依赖
 
@@ -54,14 +59,14 @@ npm install
 Copy-Item .env.example .env
 ```
 
-默认值说明：
-
-- Android 模拟器：`http://10.0.2.2:8089/api`
-- 真机调试：请改成局域网 IP 或 HTTPS 域名，不要使用 `localhost`
-
 环境变量：
 
-- `EXPO_PUBLIC_API_BASE_URL`: 后端 API 根地址
+- `EXPO_PUBLIC_API_BASE_URL`：后端 API 根地址
+
+说明：
+
+- Android Studio 模拟器访问宿主机请使用 `10.0.2.2`
+- 真机或第三方模拟器请改成局域网 IP 或公网地址，不要写 `localhost`
 
 ### 3. 启动开发服务
 
@@ -70,49 +75,93 @@ cd front-android
 npm run start
 ```
 
-### 4. 运行到 Android
+### 4. 启动 Android
 
 ```powershell
 cd front-android
 npm run android
 ```
 
+## 本地编译 APK
+
+### 编译前准备
+
+先确认本机使用的是 JDK 17：
+
+```powershell
+$env:JAVA_HOME="C:\Program Files\Java\jdk-17"
+$env:Path="$env:JAVA_HOME\bin;$env:Path"
+java -version
+```
+
+并确保已配置以下任一环境变量：
+
+- `ANDROID_HOME`
+- `ANDROID_SDK_ROOT`
+
+如果没有，也可以在 `android/local.properties` 中指定：
+
+```properties
+sdk.dir=C:\\Users\\你的用户名\\AppData\\Local\\Android\\Sdk
+```
+
+### 生成调试 APK
+
+```powershell
+cd front-android
+npm run android:debug
+```
+
+输出文件：
+
+```text
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+### 生成发布 APK
+
+```powershell
+cd front-android
+npm run android:release
+```
+
+输出文件：
+
+```text
+android/app/build/outputs/apk/release/app-release.apk
+```
+
+说明：
+
+- 当前 release 仍使用调试签名，适合联调和模拟器安装
+- 如果用于正式分发，需要单独配置签名
+
 ## 常用命令
 
 ```powershell
+cd front-android
 npm run start
 npm run android
+npm run doctor
+npm run android:debug
+npm run android:release
 npm run typecheck
 ```
 
-## 目录结构
+## 联调说明
 
-- `App.tsx`：应用入口
-- `src/navigation/`：底部导航与详情栈
-- `src/screens/`：首页、图书、详情、登录、我的及各读者业务页
-- `src/services/`：HTTP 封装与 API 服务
-- `src/store/`：认证与登录态上下文
-- `src/types/`：移动端业务类型
-- `src/theme/`：颜色、间距、圆角等主题常量
-
-## 对接的主要后端接口
-
-- `POST /api/auth/login`
-- `GET /api/public/home`
-- `GET /api/users/me/profile`
-- `GET /api/users/me/overview`
-- `GET /api/books`
-- `GET /api/books/search`
-- `GET /api/books/{id}`
+- 默认通过 `.env` 中的 `EXPO_PUBLIC_API_BASE_URL` 对接后端
+- 与 Web 端、小程序端复用同一套业务接口
+- 如果后端切到 HTTPS，更适合后续正式分发
 
 ## 开发说明
 
-- 这是 Android 读者端，不直接复用 Web 的 DOM 组件
-- 复用的是同一套后端接口形状和业务映射
-- 如果后端地址变化，优先修改 `.env` 中的 `EXPO_PUBLIC_API_BASE_URL`
+- 这是 React Native 客户端，不复用 Web 的 DOM 组件
+- 页面能力要和后端接口保持一致，优先补主流程闭环
+- 工具链以 `JDK 17 + Node 20 LTS` 为稳定基线
 
-## 当前限制
+## 当前边界
 
-- 目前只覆盖读者侧，不包含后台管理能力
+- 当前只覆盖读者侧
 - 找回密码仍依赖当前后端联调方式
-- 真机调试需要手动切换为局域网可访问地址
+- 真机调试需要手动切换 API 地址

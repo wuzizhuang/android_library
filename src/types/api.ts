@@ -32,7 +32,7 @@ export interface ApiRegisterRequest {
 }
 
 export interface ApiForgotPasswordRequest {
-  emailOrUsername: string;
+  email: string;
 }
 
 export interface ApiForgotPasswordResponse {
@@ -41,7 +41,7 @@ export interface ApiForgotPasswordResponse {
 
 export interface ApiResetPasswordRequest {
   token: string;
-  newPassword: string;
+  password: string;
   confirmPassword?: string;
 }
 

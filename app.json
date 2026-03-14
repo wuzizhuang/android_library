@@ -3,16 +3,11 @@
     "name": "front-android",
     "slug": "front-android",
     "version": "1.0.0",
-    "orientation": "portrait",
     "platforms": [
       "android"
     ],
     "assetBundlePatterns": [
       "**/*"
-    ],
-    "android": {
-      "package": "com.library.frontandroid"
-    }
+    ]
   }
 }
-
